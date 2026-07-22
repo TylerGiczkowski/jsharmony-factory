@@ -14,7 +14,7 @@ jsh.App[modelid] = new (function(){
     if('LogFiles' in jsh.XModels) return; //Grid already loaded
 
     //Define the grid in-memory
-    XPage.LoadVirtualModel($('.'+xmodel.class+'_grid_container')[0], {
+    XPage.LoadVirtualModel(XDom('.'+xmodel.class+'_grid_container').selectOne(), {
       'id': 'LogFiles',
       'layout': 'grid',
       'title': 'Log Files',

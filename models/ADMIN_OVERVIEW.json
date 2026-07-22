@@ -12,6 +12,6 @@
       {"control":"html","value":"<div class=\"clear\">Please select an administration option below</div>"},
       {"control":"html","value":"<ul class='xsubmenu_listing'></ul>"}
     ],
-    "oninit": "jsh.$root('.xsubmenu:visible').children('a').not('.xsubmenu_more').each(function(){ var link = $('<a href=\\'#\\'></a>').prop('href',this.href).text($(this).text()); $('<li/>').append(link).appendTo(jsh.$root('.xsubmenu_listing')); });"
+    "oninit": "jsh.XDom(jsh.xdroot, '.xsubmenu').filter(jsh.XDom.isVisible).getChildren('a').omit(function(el){ return jsh.XDom(el).class.contains('xsubmenu_more'); }).select().forEach(function(el){ var xdlink = jsh.XDom(jsh.XDom.render('<a href=\\'#\\'></a>').href = el.href); xdlink.content.replace(el.innerText); var xdlist = jsh.XDom(jsh.XDom.render('<li/>')); xdlist.content.append(xdlink); jsh.XDom(jsh.xdroot, '.xsubmenu_listing').content.append(xdlist); });"
   }
 }

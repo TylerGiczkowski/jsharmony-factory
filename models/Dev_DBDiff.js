@@ -2,37 +2,37 @@ jsh.App[modelid] = new (function(){
   var _this = this;
 
   this.getFormElement = function(){
-    return jsh.$root('.xformcontainer.xelem'+xmodel.class);
+    return XDom(jsh.xdroot, '.xformcontainer.xelem'+xmodel.class);
   };
 
   this.oninit = function(xmodel) {
-    var jform = _this.getFormElement();
+    var xdform = _this.getFormElement();
     XForm.prototype.XExecute('../_funcs/DEV_DB_DIFF', { }, function (rslt) { //On success
       if ('_success' in rslt) {
         _this.RenderDBListing(rslt.dbs);
       }
     });
-    jform.$find('.db').change(function(){
-      var db = jform.$find('.db').val();
+    XDom(xdform, '.db').on('change', function(){
+      var db = XDom(xdform, '.db').value;
       var url = window.location.href.split('?')[0];
-      XExt.navTo(url + '?' + $.param({ db: db }));
+      XExt.navTo(url + '?' + XExt.escapeQuery({ db: db }));
     });
   };
 
   this.RenderDBListing = function(dbs){
-    var jform = _this.getFormElement();
-    var jobj = jform.$find('.db');
+    var xdform = _this.getFormElement();
+    var xdobj = XDom(xdform, '.db');
     if(dbs.length > 1){
-      jform.$find('.dbselect').show();
-      jobj.append($('<option>',{value:''}).text('Please select...'));
+      XDom(xdform, '.dbselect').style.display = true;
+      xdobj.content.append('<option value="">Please select...</option>');
     }
     else {
-      jform.$find('.dbselect').hide();
-      jobj.empty();
+      XDom(xdform, '.dbselect').style.display = false;
+      xdobj.content.clear();
     }
     for(var i=0;i<dbs.length;i++){
       var db = dbs[i];
-      jobj.append($('<option>',{value:db}).text(db));
+      xdobj.content.append('<option value="'+db+'">'+db+'</option>');
     }
     if(dbs.length==1) _this.GetModules(dbs[0]);
     else if(jsh._GET['db']){
@@ -51,52 +51,52 @@ jsh.App[modelid] = new (function(){
   };
 
   this.RenderModules = function(modules){
-    var jform = _this.getFormElement();
-    jform.$find('.run').show();
-    jform.$find('.rslt').text('');
+    var xdform = _this.getFormElement();
+    XDom(xdform, '.run').style.display = true;
+    XDom(xdform, '.rslt').content.clear();
 
     //--------------------
 
-    var jobj = jform.$find('.listing');
+    var xdobj = XDom(xdform, '.listing');
     //Clear any existing content
-    jobj.empty();
+    xdobj.content.clear();
     //Render modules tree
-    jobj.append(_this.RenderModulesNode(modules));
+    xdobj.content.append(_this.RenderModulesNode(modules));
     //Attach events
-    jobj.$find('a.generate').click(function(e){
+    XDom(xdobj, 'a.generate').on('click', function(e){
       e.preventDefault();
-      var moduleName = $(this).parent().closest('li').data('id');
+      var moduleName = XDom(this).parent().parent('li').data.id;
       var url = window.location.href.split('?')[0];
-      XExt.navTo(url + '?' + $.param({ db: jform.$find('.db').val(), moduleName: moduleName }));
+      XExt.navTo(url + '?' + XExt.escapeQuery({ db: XDom(xdform, '.db').value, moduleName: moduleName }));
     });
   };
 
   this.RenderModulesNode = function(node){
-    var jlist = $('<ul></ul>');
+    var xdlist = XDom(XDom.render('<ul></ul>'));
     for(var i=0;i<node.length;i++){
       var childname = node[i];
       //Generate node
-      var jchild = $('<li class="node"></li>');
-      jchild.data('id',childname);
+      var xdchild = XDom(XDom.render('<li class="node"></li>'));
+      xdchild.data.id = childname;
       //Link to run script
-      var jchildlink = $('<a class="generate"></a>');
-      jchildlink.text(childname);
-      jchildlink.prop('href','#');
-      jchild.append(jchildlink);
+      var xdchildlink = XDom(XDom.render('<a class="generate"></a>'));
+      xdchildlink.content.replace(childname);
+      xdchildlink.selectOne().href = '#';
+      xdchild.content.append(xdchildlink);
       //Add node to list
-      jlist.append(jchild);
+      xdlist.content.append(xdchild);
     }
-    if(!jlist.children().length) return $();
-    return jlist;
+    if(!xdlist.children.length) return '';
+    return xdlist;
   };
 
   this.ExecDiff = function(moduleName, mode){
-    var jform = _this.getFormElement();
-    jform.$find('.rslt').text('');
+    var xdform = _this.getFormElement();
+    XDom(xdform, '.rslt').content.clear();
 
-    var params = { moduleName: moduleName, db: jform.$find('.db').val() };
-    var runas_user = jform.$find('.user').val().trim();
-    var runas_password = jform.$find('.password').val();
+    var params = { moduleName: moduleName, db: XDom(xdform, '.db').value };
+    var runas_user = XDom(xdform, '.user').value.trim();
+    var runas_password = XDom(xdform, '.password').value;
     if(runas_user){
       params.runas_user = runas_user;
       params.runas_password = runas_password;
@@ -104,7 +104,7 @@ jsh.App[modelid] = new (function(){
 
     XForm.prototype.XExecutePost('../_funcs/DEV_DB_DIFF', { data: JSON.stringify(params) }, function (rslt) { //On success
       if ('_success' in rslt) {
-        jform.$find('.rslt').text(params.moduleName+'\r\n-------------------------------\r\n'+rslt.src);
+        XDom(xdform, '.rslt').content.replace(params.moduleName+'\r\n-------------------------------\r\n'+rslt.src);
       }
     });
   };
